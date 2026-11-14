@@ -6,6 +6,8 @@ def analyze_trends(entries):
 
     if not entries:
         return pd.DataFrame()
+    if len(entries) < 3:
+        return pd.DataFrame()
 
     columns = [
         "id",
@@ -95,5 +97,54 @@ def analyze_trends(entries):
         ],
         how="left"
     )
+
+        # Overall emotional consistency
+    emotion_frequency = (
+        df.dropna(subset=["emotion"])
+        ["emotion"]
+        .value_counts(normalize=True)
+        .mul(100)
+        .round(2)
+    )
+
+    daily.attrs["emotion_frequency"] = emotion_frequency.to_dict()
+
+        # Recurring emotions across different days
+    recurring_emotions = (
+        df.dropna(subset=["emotion"])
+        .groupby("emotion")["date"]
+        .nunique()
+        .sort_values(ascending=False)
+    )
+
+    daily.attrs["recurring_emotions"] = (
+        recurring_emotions.to_dict()
+    )
+
+        # Sentiment trend direction
+    sentiment_trend = {}
+
+    for label in ["positive", "negative"]:
+
+        values = daily[
+            f"{label}_percentage"
+        ].dropna()
+
+        if len(values) >= 2:
+
+            change = values.iloc[-1] - values.iloc[0]
+
+            if change > 5:
+                direction = "increasing"
+
+            elif change < -5:
+                direction = "decreasing"
+
+            else:
+                direction = "stable"
+
+            sentiment_trend[label] = direction
+
+    daily.attrs["sentiment_trend"] = sentiment_trend
 
     return daily.reset_index()

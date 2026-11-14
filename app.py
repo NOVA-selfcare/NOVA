@@ -1,5 +1,6 @@
 
 import streamlit as st
+import pandas as pd
 
 from ai_engine.trend_analyzer import analyze_trends
 from ai_engine.emotion_analyzer import analyze_emotion
@@ -239,6 +240,66 @@ if not trend_data.empty:
         use_container_width=True,
         hide_index=True
     )
+
+        # Advanced Emotional Pattern Insights
+    st.divider()
+
+    st.subheader("🧠 Emotional Pattern Insights")
+
+    # Overall emotion frequency
+    emotion_frequency = trend_data.attrs.get(
+        "emotion_frequency", {}
+    )
+
+    st.write("**Overall Emotion Distribution**")
+
+    if emotion_frequency:
+        emotion_df = pd.DataFrame(
+            list(emotion_frequency.items()),
+            columns=["Emotion", "Frequency (%)"]
+        )
+
+        st.bar_chart(
+            emotion_df.set_index("Emotion")
+        )
+    else:
+        st.info("Not enough emotion data yet.")
+
+    # Recurring emotions
+    recurring_emotions = trend_data.attrs.get(
+        "recurring_emotions", {}
+    )
+
+    st.write("**Recurring Emotions Across Days**")
+
+    if recurring_emotions:
+        recurring_df = pd.DataFrame(
+            list(recurring_emotions.items()),
+            columns=["Emotion", "Days Detected"]
+        )
+
+        st.dataframe(
+            recurring_df,
+            use_container_width=True,
+            hide_index=True
+        )
+    else:
+        st.info("Recurring emotional patterns will appear here.")
+
+    # Sentiment trend direction
+    sentiment_trend = trend_data.attrs.get(
+        "sentiment_trend", {}
+    )
+
+    st.write("**Sentiment Trend Direction**")
+
+    if sentiment_trend:
+        st.json(sentiment_trend)
+    else:
+        st.info(
+            "More data across different days is needed "
+            "to identify sentiment direction."
+        )
 
 else:
     st.info(
