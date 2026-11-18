@@ -1,6 +1,7 @@
 
 import streamlit as st
 import pandas as pd
+from ai_engine.trigger_analyzer import identify_potential_triggers
 
 from ai_engine.trend_analyzer import analyze_trends
 from ai_engine.emotion_analyzer import analyze_emotion
@@ -241,7 +242,7 @@ if not trend_data.empty:
         hide_index=True
     )
 
-        # Advanced Emotional Pattern Insights
+    # Advanced Emotional Pattern Insights
     st.divider()
 
     st.subheader("🧠 Emotional Pattern Insights")
@@ -299,6 +300,40 @@ if not trend_data.empty:
         st.info(
             "More data across different days is needed "
             "to identify sentiment direction."
+        )
+    
+    # Potential Trigger Insights
+    st.divider()
+
+    st.subheader("🔎 Potential Trigger Insights")
+
+    trigger_data = identify_potential_triggers(
+        all_entries
+    )
+
+    if not trigger_data.empty:
+
+        st.write(
+            "Explore themes appearing in your reflections "
+            "and their associated emotional patterns."
+        )
+
+        st.dataframe(
+            trigger_data,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.caption(
+            "These are exploratory associations based on "
+            "journal keywords, not confirmed causes or "
+            "clinical conclusions."
+        )
+
+    else:
+        st.info(
+            "Potential themes will appear here as "
+            "you add more reflections."
         )
 
 else:
